@@ -75,18 +75,16 @@ API runs at `http://localhost:5000`.
 ## Project Structure (key files)
 
 ```
-Certificate App/
+Cert Chain/
 ├── Backend/
 │   ├── app.py                 # Flask API
 │   └── requirements.txt       # Python deps
-├── Frontend/
-│   ├── components/
+│   └──static/
 │   │   ├── styles.css         # Shared dark/light theme + UI system
 │   │   └── app.js             # Theme helpers + small UI utils
-│   └── pages/
-│       ├── index.html         # Verifier (public)
-│       ├── issuer.html        # Issuer dashboard (login required)
-│       └── login.html         # Issuer login (demo credentials)
+│   │   └── index.html         # Verifier (public)
+│   │   └── issuer.html        # Issuer dashboard (login required)
+│   │   └── login.html         # Issuer login (demo credentials)
 ├── sources/
 │   └── certificate_verifier.move  # Move smart contract
 ├── Move.toml
@@ -110,3 +108,4 @@ Certificate App/
 ---
 
 Built with Aptos (Move), Flask, and a modern responsive UI.
+
