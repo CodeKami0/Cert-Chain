@@ -69,7 +69,7 @@ ACCOUNT_ADDRESS = "0x40a2252431edcfa7375a82da9f924a918a9f430da790f1b0db38556d5e1
 MODULE_NAME = "certificate_verifier"
 
 # MongoDB configuration (demo defaults)
-MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://Mahesh00234h:Raone@cluster0.tzacr8w.mongodb.net/og_techminds?retryWrites=true&w=majority")
+MONGO_URI = os.getenv("MONGO_URI",)
 MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "og_techminds")
 MONGO_COLLECTION = os.getenv("MONGO_COLLECTION", "profiles")
 
@@ -1049,3 +1049,4 @@ if __name__ == '__main__':
     
     print("✅ API is running on http://localhost:5000")
     app.run(debug=True, host='0.0.0.0', port=5000)
+
