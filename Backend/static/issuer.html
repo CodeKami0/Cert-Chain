@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Issuer Dashboard - Blockchain Certificate</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="/static/styles.css" rel="stylesheet">
+  <style>
+    /* Better styling for user select */
+    #userSelect {
+      width: 100%;
+      max-height: 44px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    #userSelect:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99,102,241,0.2);
+    }
+    #userSelect option {
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Redirect to login if not authenticated
+   if (localStorage.getItem('issuer_logged_in') !== 'yes') {
+  window.location.href = '/login';
+}
+
+
+function logout() {
+  localStorage.removeItem('issuer_logged_in');
+  window.location.href = '/login';
+}
+  </script>
+  <div class="container">
+    <div class="navbar">
+      <div class="brand">
+        <span class="badge">
+          <!-- SVG Logo -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="9" cy="12" r="4" stroke="url(#g1)" stroke-width="2"/>
+            <circle cx="15" cy="12" r="4" stroke="url(#g2)" stroke-width="2"/>
+            <polygon points="19,4 20,6 22,7 20,8 19,10 18,8 16,7 18,6" fill="url(#g3)"/>
+            <defs>
+              <linearGradient id="g1" x1="5" y1="8" x2="13" y2="16" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22d3ee"/>
+                <stop offset="1" stop-color="#a78bfa"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="11" y1="8" x2="19" y2="16" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a78bfa"/>
+                <stop offset="1" stop-color="#22d3ee"/>
+              </linearGradient>
+              <linearGradient id="g3" x1="16" y1="4" x2="22" y2="10" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22d3ee"/>
+                <stop offset="1" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span>Cert Chain • Issuer</span>
+      </div>
+      <div class="nav-actions">
+        <button id="themeToggleBtn" class="btn secondary" title="Toggle theme"><i class="fas fa-moon"></i></button>
+        <a class="btn secondary" href="/"><i class="fas fa-home"></i> Verifier</a>
+
+        <button class="btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-card">
+        <h1 class="headline">Issue verifiable certificates</h1>
+        <p class="subhead">Create cryptographically signed certificates recorded on Aptos.</p>
+        
+        <!-- Custom Certificate -->
+        <div class="surface-card mt-18">
+          <h3 class="section-title"><i class="fas fa-plus-circle"></i> Issue Custom Certificate</h3>
+          <p class="muted">Issue a custom certificate by directly providing recipient and issuer details.</p>
+          <div class="form-group">
+            <label class="form-label" for="recipient">Recipient Name</label>
+            <input class="input" type="text" id="recipient" placeholder="Enter recipient name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="issuer">Issuer Organization</label>
+            <input class="input" type="text" id="issuer" placeholder="Enter issuer name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pdfHash">Document Hash (0x..)</label>
+            <input class="input" type="text" id="pdfHash" placeholder="Paste or auto-fill a document hash" />
+          </div>
+          <button class="btn" onclick="issueCertificate()"><i class="fas fa-link"></i> Issue on Blockchain</button>
+          <div id="issueResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- MongoDB Flow -->
+        <div class="surface-card mt-18">
+          <h3 class="section-title"><i class="fas fa-database"></i> Issue From MongoDB Users</h3>
+          <div class="form-group">
+            <label class="form-label" for="eventNameMongo">Event Name</label>
+            <input class="input" type="text" id="eventNameMongo" placeholder="e.g., Hackathon 2025" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="certType">Certificate Type</label>
+            <select id="certType" class="input">
+              <option value="Participation">Participation</option>
+              <option value="Winner">Winner</option>
+              <option value="Runner-up">Runner-up</option>
+              <option value="Achievement">Achievement</option>
+              <option value="Merit">Merit</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex; gap:10px;">
+            <div style="flex:1; min-width:0;">
+              <label class="form-label" for="prizeInput">Prize / Award</label>
+              <input class="input" type="text" id="prizeInput" placeholder="e.g., First Prize, Gold Badge" />
+            </div>
+            <div style="flex:1; min-width:0;">
+              <label class="form-label" for="placementInput">Placement</label>
+              <input class="input" type="text" id="placementInput" placeholder="e.g., 1st Place, Top 10" />
+            </div>
+          </div>
+          <div class="form-group" style="display:flex; gap: 10px; align-items: flex-end;">
+            <div style="flex:1; min-width:0;">
+              <label class="form-label" for="userSelect">Select User</label>
+              <select id="userSelect" class="input"></select>
+            </div>
+            <div style="display:flex; flex-direction: column; gap:10px;">
+              <button class="btn secondary" id="loadUsersBtn" type="button" onclick="loadUsers()"><i class="fas fa-sync"></i> Load Users</button>
+              <button class="btn" type="button" onclick="generateIssueEmail()"><i class="fas fa-paper-plane"></i> Generate, Issue & Email</button>
+            </div>
+          </div>
+          <div id="mongoIssueResult" class="result" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Side Panel -->
+      <div class="panel" style="padding: 18px; display: grid; gap: 14px; align-content: start;">
+        <div class="surface-card">
+          <h3 class="section-title"><i class="fas fa-shield-alt"></i> Tips</h3>
+          <ul class="muted" style="margin: 0 0 0 18px;">
+            <li>Use exact recipient names as they will be publicly visible.</li>
+            <li>Upload the final PDF to ensure the hash remains consistent.</li>
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h3 class="section-title"><i class="fas fa-info-circle"></i> Network</h3>
+          <p class="muted">Transactions go to Aptos Devnet using the configured profile.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:5000';
+    if (window.CertChainUI) {
+      window.CertChainUI.initTheme();
+      window.CertChainUI.attachThemeToggle('themeToggleBtn');
+    }
+
+    async function issueCertificate() {
+      const recipient = document.getElementById('recipient').value;
+      const issuer = document.getElementById('issuer').value;
+      const pdfHash = document.getElementById('pdfHash').value;
+      const resultDiv = document.getElementById('issueResult');
+      if (!recipient || !issuer || !pdfHash) {
+        alert('Please fill in all fields');
+        return;
+      }
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '<div class="loading"></div> Issuing certificate on blockchain...';
+      try {
+        const response = await fetch(`${API_BASE}/issue`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recipient, issuer, pdf_hash: pdfHash })
+        });
+        const data = await response.json();
+        if (response.ok) {
+          resultDiv.innerHTML = `✅ Certificate issued for ${recipient}`;
+          resultDiv.className = 'result valid';
+          document.getElementById('recipient').value = '';
+          document.getElementById('issuer').value = '';
+          document.getElementById('pdfHash').value = '';
+        } else {
+          resultDiv.innerHTML = `❌ ${data.error}`;
+          resultDiv.className = 'result invalid';
+        }
+      } catch {
+        resultDiv.innerHTML = '❌ Error issuing certificate. Check backend connection.';
+        resultDiv.className = 'result invalid';
+      }
+    }
+
+    async function loadUsers() {
+      const select = document.getElementById('userSelect');
+      const result = document.getElementById('mongoIssueResult');
+      result.style.display = 'none';
+      select.innerHTML = '<option>Loading...</option>';
+      try {
+        const res = await fetch(`${API_BASE}/users`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load users');
+        if (!data.users || data.users.length === 0) {
+          select.innerHTML = '<option disabled>No users found</option>';
+          return;
+        }
+        select.innerHTML = '';
+        data.users.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.id;
+          opt.textContent = `${u.name || 'Unknown'} — ${u.email || 'no-email'}`;
+          select.appendChild(opt);
+        });
+      } catch {
+        select.innerHTML = '<option disabled>Error loading users</option>';
+      }
+    }
+
+    async function generateIssueEmail() {
+      const select = document.getElementById('userSelect');
+      const eventName = document.getElementById('eventNameMongo').value || 'Event';
+      const certType = document.getElementById('certType').value || 'Participation';
+      const prize = document.getElementById('prizeInput').value || '';
+      const placement = document.getElementById('placementInput').value || '';
+      const issuer = document.getElementById('issuer').value || 'Unknown Issuer';
+      const result = document.getElementById('mongoIssueResult');
+      if (!select.value) {
+        alert('Please select a user');
+        return;
+      }
+      result.style.display = 'block';
+      result.className = 'result';
+      result.innerHTML = '<div class="loading"></div> Generating, issuing, and emailing certificate...';
+      try {
+        const res = await fetch(`${API_BASE}/generate-issue-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: select.value, event_name: eventName, issuer, type: certType, prize, placement })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'result invalid';
+          result.textContent = `❌ ${data.error || 'Error processing certificate'}`;
+          return;
+        }
+        result.className = 'result valid';
+        const id = data.certificate?.id;
+        const verifyUrl = data.certificate?.verify_url || `${API_BASE}/verify/${id}`;
+        const pdfUrl = data.certificate?.cloudinary_url || `${API_BASE}/certificate-pdf/${id}`;
+        result.innerHTML = `
+          <div>
+            ✅ Certificate issued on-chain and email sent to ${data.email}.<br/>
+            <strong>ID:</strong> ${id}
+            <div class="mt-8">
+              <a class="btn secondary" href="${verifyUrl}" target="_blank"><i class="fas fa-qrcode"></i> Open Verify JSON</a>
+              ${pdfUrl ? `<a class="btn secondary" href="${pdfUrl}" target="_blank"><i class="fas fa-file-pdf"></i> Open PDF</a>` : ''}
+              ${pdfUrl ? `<a class="btn" href="${pdfUrl}" download><i class="fas fa-download"></i> Download PDF</a>` : ''}
+            </div>
+          </div>
+        `;
+      } catch {
+        result.className = 'result invalid';
+        result.textContent = '❌ Network error while issuing/emailing certificate';
+      }
+    }
+  </script>
+</body>
+</html>
